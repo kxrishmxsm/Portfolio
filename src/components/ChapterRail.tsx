@@ -2,6 +2,7 @@
 
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useMediaQuery } from "./useMediaQuery";
 
 const chapters = [
   ["top", "Prologue"],
@@ -27,9 +28,11 @@ export default function ChapterRail() {
   const { scrollY, scrollYProgress } = useScroll();
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: .002 });
   const reduced = useReducedMotion();
+  const hasRail = useMediaQuery("(min-width: 1280px)");
   const [active, setActive] = useState(0);
-  useMotionValueEvent(scrollY, "change", () => setActive(getCurrentChapter()));
+  useMotionValueEvent(scrollY, "change", () => { if (hasRail) setActive(getCurrentChapter()); });
   useEffect(() => {
+    if (!hasRail) return;
     const update = () => setActive(getCurrentChapter());
     const initial = requestAnimationFrame(update);
     window.addEventListener("resize", update, { passive: true });
@@ -37,7 +40,7 @@ export default function ChapterRail() {
       cancelAnimationFrame(initial);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [hasRail]);
 
   return (
     <>

@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, CircuitBoard, MapPin, Sparkles, Waypoints } from "lucide-react";
 import ChapterRail from "@/components/ChapterRail";
 import CinematicHero from "@/components/CinematicHero";
+import MobileNavigation from "@/components/MobileNavigation";
 import Reveal from "@/components/Reveal";
 import PortfolioSearch, { SearchTrigger } from "@/components/PortfolioSearch";
 import { CountUp, SpotlightCard } from "@/components/StoryMotion";
@@ -12,16 +13,17 @@ import { site } from "@/lib/site";
 const NeuralCanvas = dynamic(() => import("@/components/NeuralCanvas"));
 const AgentTerminal = dynamic(() => import("@/components/AgentTerminal"));
 const WorkflowVisualizer = dynamic(() => import("@/components/WorkflowVisualizer"));
+const navLinks = [["#work", "Work"], ["#lab", "Lab"], ["#skills", "Skills"], ["#leadership", "Leadership"]] as const;
 
 function Header() {
   return (
     <header className="topbar">
       <div className="wrap topbar-content">
         <a className="wordmark" href="#top" aria-label="Karishma S M home"><span aria-hidden="true">K<span>.</span></span><span className="wordmark-name">Karishma S M</span></a>
-        <nav aria-label="Main navigation">
-          <a href="#work">Work</a><a href="#lab">Lab</a><a href="#skills">Skills</a><a href="#leadership">Leadership</a>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {navLinks.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
         </nav>
-        <div className="nav-actions"><SearchTrigger /><a className="nav-contact" href="#contact" aria-label="Connect"><span>Connect</span><ArrowUpRight size={15} aria-hidden="true" /></a></div>
+        <div className="nav-actions"><SearchTrigger /><a className="nav-contact" href="#contact" aria-label="Connect"><span>Connect</span><ArrowUpRight size={15} aria-hidden="true" /></a><MobileNavigation links={[...navLinks, ["#contact", "Connect"]]} /></div>
       </div>
     </header>
   );

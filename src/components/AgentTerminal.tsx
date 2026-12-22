@@ -94,7 +94,7 @@ export default function AgentTerminal() {
         <details className="prompt-inspector">
           <summary><Code2 size={17} aria-hidden="true" /> Inspect System Prompt <span aria-hidden="true" className="drawer-icon">+</span></summary>
           <p>This blueprint explains how the browser-only demo retrieves and cites public facts. It is not sent to a model, and your question never leaves the page.</p>
-          <pre aria-label="Recruiter Q&A retrieval blueprint"><code>{JSON.stringify(promptBlueprint, null, 2)}</code></pre>
+          <pre tabIndex={0} aria-label="Recruiter Q&A retrieval blueprint"><code>{JSON.stringify(promptBlueprint, null, 2)}</code></pre>
         </details>
       </div>
     </div>

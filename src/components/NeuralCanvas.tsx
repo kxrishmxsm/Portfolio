@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { desktopEffectsQuery } from "./useMediaQuery";
 
 interface Point { x: number; y: number; vx: number; vy: number }
 
@@ -29,7 +30,7 @@ export default function NeuralCanvas() {
     const ctx = canvas?.getContext("2d");
     const shell = canvas?.parentElement;
     if (!canvas || !ctx || !shell) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = window.matchMedia(desktopEffectsQuery);
     const points: Point[] = [];
     let width = 0, height = 0, frame = 0;
     let visible = false;
@@ -46,7 +47,7 @@ export default function NeuralCanvas() {
     const sync = () => {
       cancelAnimationFrame(frame);
       render();
-      if (visible && !motion.matches && !document.hidden && width > 0 && height > 0) frame = requestAnimationFrame(tick);
+      if (visible && motion.matches && !document.hidden && width > 0 && height > 0) frame = requestAnimationFrame(tick);
     };
     const resize = new ResizeObserver(() => {
       width = canvas.clientWidth;
@@ -67,8 +68,9 @@ export default function NeuralCanvas() {
       sync();
     });
     const track = (event: PointerEvent) => {
+      if (!motion.matches || event.pointerType !== "mouse") return;
       const rect = canvas.getBoundingClientRect();
-      if (!motion.matches && event.pointerType === "mouse") pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     };
     const clear = () => { pointer = null; };
     resize.observe(canvas);

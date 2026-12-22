@@ -2,6 +2,7 @@
 
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
+import { desktopEffectsQuery, useMediaQuery } from "./useMediaQuery";
 
 export function CountUp({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -41,7 +42,7 @@ export function WorkflowConnector() {
 const tiltSpring = { stiffness: 245, damping: 25, mass: .55 };
 
 export function SpotlightCard({ children, className, id }: { children: ReactNode; className: string; id: string }) {
-  const reduced = useReducedMotion();
+  const motionEnabled = useMediaQuery(desktopEffectsQuery);
   const pitch = useSpring(0, tiltSpring);
   const yaw = useSpring(0, tiltSpring);
   const x = useSpring(50, tiltSpring);
@@ -50,7 +51,7 @@ export function SpotlightCard({ children, className, id }: { children: ReactNode
   const locationY = useTransform(y, (value) => `${value}%`);
   const cardStyle = { rotateX: pitch, rotateY: yaw, transformPerspective: 850, "--spot-x": locationX, "--spot-y": locationY };
   const track = (event: PointerEvent<HTMLElement>) => {
-    if (reduced || event.pointerType !== "mouse") return;
+    if (event.pointerType !== "mouse") return;
     const rect = event.currentTarget.getBoundingClientRect();
     const left = Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100));
     const top = Math.max(0, Math.min(100, (event.clientY - rect.top) / rect.height * 100));
@@ -62,8 +63,8 @@ export function SpotlightCard({ children, className, id }: { children: ReactNode
   return (
     <motion.article
       className={`${className} spotlight-card`} id={id} tabIndex={-1}
-      style={reduced ? undefined : cardStyle}
-      onPointerMove={track} onPointerLeave={() => { pitch.set(0); yaw.set(0); }}
+      style={motionEnabled ? cardStyle : undefined}
+      onPointerMove={motionEnabled ? track : undefined} onPointerLeave={motionEnabled ? () => { pitch.set(0); yaw.set(0); } : undefined}
     >
       {children}
     </motion.article>
